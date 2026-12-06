@@ -1,0 +1,54 @@
+{
+  "name": "@farryq/envguard",
+  "version": "0.1.0",
+  "description": "1-second .env vs .env.example & codebase env-var contract checker — scans JS/TS/Python/Go code for env vars, catches missing keys, orphans & leaked secrets, and syncs .env.example.",
+  "homepage": "https://github.com/farryq/envguard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farryq/envguard.git"
+  },
+  "keywords": [
+    "dotenv",
+    "env",
+    "secrets",
+    "security",
+    "ci",
+    "linter",
+    "devtools",
+    "cli",
+    "typescript"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "envguard": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "node dist/cli.js --demo",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "cli-table3": "^0.6.5",
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
