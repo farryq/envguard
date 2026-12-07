@@ -12,8 +12,8 @@ export interface EnvAuditReport {
   healthy: boolean;
 }
 
-const CODE_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go']);
-const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.venv', 'venv', '__pycache__', '.next']);
+const CODE_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.rs', '.rb', '.php', '.java']);
+const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.venv', 'venv', '__pycache__', '.next', 'target']);
 
 const ENV_REF_PATTERNS = [
   /process\.env\.([A-Z][A-Z0-9_]{2,})\b/g,
@@ -23,14 +23,21 @@ const ENV_REF_PATTERNS = [
   /os\.environ\[\s*['"]([A-Z][A-Z0-9_]{2,})['"]\s*\]/g,
   /os\.getenv\(\s*['"]([A-Z][A-Z0-9_]{2,})['"]/g,
   /os\.Getenv\(\s*['"]([A-Z][A-Z0-9_]{2,})['"]/g,
+  /env::var\(\s*['"]([A-Z][A-Z0-9_]{2,})['"]/g,
+  /ENV\[\s*['"]([A-Z][A-Z0-9_]{2,})['"]\s*\]/g,
+  /System\.getenv\(\s*['"]([A-Z][A-Z0-9_]{2,})['"]/g,
+  /\$_ENV\[\s*['"]([A-Z][A-Z0-9_]{2,})['"]\s*\]/g,
+  /\bgetenv\(\s*['"]([A-Z][A-Z0-9_]{2,})['"]/g,
 ];
 
 const IGNORE_BUILTIN_VARS = new Set(['NODE_ENV', 'PATH', 'HOME', 'USER', 'PWD', 'CI', 'TZ', 'LANG', 'SHELL', 'APPDATA']);
 
 const REAL_SECRET_PATTERNS: Array<{ reason: string; re: RegExp }> = [
   { reason: 'OpenAI/Anthropic-style API key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
+  { reason: 'Stripe live secret key', re: /\bsk_live_[A-Za-z0-9]{16,}\b/ },
   { reason: 'GitHub PAT', re: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/ },
   { reason: 'AWS Access Key', re: /\bAKIA[0-9A-Z]{16}\b/ },
+  { reason: 'Google API Key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { reason: 'Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{12,}\b/ },
 ];
 

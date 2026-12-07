@@ -1,6 +1,6 @@
 {
   "name": "@farryq/envguard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "1-second .env vs .env.example & codebase env-var contract checker — scans JS/TS/Python/Go code for env vars, catches missing keys, orphans & leaked secrets, and syncs .env.example.",
   "homepage": "https://github.com/farryq/envguard#readme",
   "repository": {
