@@ -1,5 +1,6 @@
 export {
   buildDemoReport,
+  detectDuplicateDotEnvKeys,
   parseDotEnvKeys,
   scanEnvContract,
   syncEnvExample,

@@ -128,6 +128,25 @@ export function scanEnvContract(rootDir: string, exampleName = '.env.example'): 
   };
 }
 
+export function detectDuplicateDotEnvKeys(content: string): Array<{ key: string; lines: number[] }> {
+  const seen = new Map<string, number[]>();
+  content.split(/\r?\n/).forEach((raw, idx) => {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith('#')) return;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) return;
+    const key = trimmed.slice(0, eq).replace(/^export\s+/, '').trim();
+    if (/^[A-Z][A-Z0-9_]*$/.test(key)) {
+      const list = seen.get(key) ?? [];
+      list.push(idx + 1);
+      seen.set(key, list);
+    }
+  });
+  return [...seen.entries()]
+    .filter(([, lines]) => lines.length > 1)
+    .map(([key, lines]) => ({ key, lines }));
+}
+
 export function syncEnvExample(rootDir: string, report: EnvAuditReport, exampleName = '.env.example'): string {
   const dest = path.join(path.resolve(rootDir), exampleName);
   const existing = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8').trimEnd() : '# Environment Variables';
