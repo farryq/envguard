@@ -4,7 +4,7 @@ import path from 'node:path';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import { renderHtmlReport, renderMarkdownReport, renderTerminalReport } from './reporter.js';
-import { buildDemoReport, scanEnvContract, syncEnvExample } from './scanner.js';
+import { buildDemoReport, redactDotEnvToExample, scanEnvContract, syncEnvExample } from './scanner.js';
 import {
   filterReportWithBaseline,
   loadBaseline,
@@ -20,10 +20,11 @@ program
   .description(
     '1-second .env.example & codebase env-var contract checker — catches missing keys, orphans, drift, and leaked secrets.'
   )
-  .version('0.3.0')
+  .version('0.6.0')
   .argument('[dir]', 'Workspace directory to scan', '.')
   .option('--example <file>', 'Example env filename', '.env.example')
   .option('--check-env <file>', 'Also verify an actual .env file against .env.example')
+  .option('--redact-env <file>', 'Generate a safe, secret-free .env.example from a real .env file')
   .option('--config <path>', 'Path to .envguardrc.json config file')
   .option('--sync', 'Append all missing referenced env vars into .env.example with safe placeholders', false)
   .option('--ignore-var <list>', 'Comma-separated env var names to ignore')
@@ -37,6 +38,16 @@ program
     try {
       const cfg = opts.demo ? {} : loadConfig(dir, opts.config ? String(opts.config) : undefined);
       const exampleFile = opts.example ? String(opts.example) : cfg.example ?? '.env.example';
+      if (opts.redactEnv && !opts.demo) {
+        const srcPath = path.resolve(String(opts.redactEnv));
+        const redacted = redactDotEnvToExample(fs.readFileSync(srcPath, 'utf8'));
+        const dest = opts.out ? path.resolve(String(opts.out)) : path.join(path.resolve(dir), exampleFile);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, redacted.endsWith('\n') ? redacted : `${redacted}\n`, 'utf8');
+        console.log(chalk.green(`✓ Generated safe example env at ${dest} from ${srcPath}`));
+        return;
+      }
+
       let report = opts.demo ? buildDemoReport() : scanEnvContract(dir, exampleFile);
 
       if (!opts.demo && opts.checkEnv) {

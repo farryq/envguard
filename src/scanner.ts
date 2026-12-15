@@ -156,6 +156,26 @@ export function syncEnvExample(rootDir: string, report: EnvAuditReport, exampleN
   return dest;
 }
 
+const SAFE_DEFAULT_KEY_RE = /^(?:PORT|HOST|NODE_ENV|LOG_LEVEL|TZ|DEBUG|APP_NAME|APP_ENV|NEXT_PUBLIC_APP_NAME|VITE_APP_NAME)$/i;
+
+export function redactDotEnvToExample(envContent: string): string {
+  return envContent
+    .split(/\r?\n/)
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return line;
+      const m = line.match(/^(\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=)(.*)$/);
+      if (!m) return line;
+      const [, prefix, key, rawVal] = m;
+      const val = rawVal.trim().replace(/^['"]|['"]$/g, '');
+      if (SAFE_DEFAULT_KEY_RE.test(key) && val.length <= 32 && !/:\/\/|sk-|ghp_|AKIA/i.test(val)) {
+        return `${prefix}${rawVal}`;
+      }
+      return `${prefix}`;
+    })
+    .join('\n');
+}
+
 export function buildDemoReport(): EnvAuditReport {
   return {
     rootDir: '/demo/app',

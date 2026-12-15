@@ -2,6 +2,7 @@ export {
   buildDemoReport,
   detectDuplicateDotEnvKeys,
   parseDotEnvKeys,
+  redactDotEnvToExample,
   scanEnvContract,
   syncEnvExample,
   type EnvAuditReport,
